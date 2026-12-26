@@ -1,0 +1,10 @@
+id = "character_light"
+name = "Character Light Control"
+version = "1.0.0"
+author = "Brayan"
+description = "Liga, desliga e ajusta a luz que ilumina a EVE. Baseado no CharacterLightControl do UE4SS."
+dll = "character_light.dll"
+min_api_version = 2
+min_cps_version = "1.2.0"
+icon = "\uf0eb"
+language = "pt-BR"
