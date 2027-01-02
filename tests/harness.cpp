@@ -74,7 +74,9 @@ std::string text_of(Name n) {
     return "?";
 }
 
-void* object(void* type, const std::string& label, void* outer, size_t size = 0x400) {
+constexpr size_t light_size = 0x400;
+
+void* object(void* type, const std::string& label, void* outer, size_t size = light_size) {
     auto o = allocate(size);
     at<void*>(o, 0) = vtable;
     at<int32_t>(o, 0xC) = object_total;
@@ -431,6 +433,7 @@ int main(int argc, char** argv) {
     page();
     check(page_text.find("ainda não tem") != std::string::npos, "percebe que a luz sumiu");
     auto b = make_light("CharacterLight_Main");
+    const Block original(static_cast<uint8_t*>(b), static_cast<uint8_t*>(b) + light_size);
     ticks(3.5f);
     check(same(at<float>(b, o_intensity), 1.25f) && same(at<float>(b, o_angle), -7), "a luz nova recebe os ajustes");
     auto c = make_light("CharacterLight_Sala2");
@@ -455,14 +458,17 @@ int main(int argc, char** argv) {
           "mas continua desligada, como estava");
 
     std::puts("Descarregar");
-    sliders = {{"Temperatura (K)", 9000}};
-    toggles = {{"Luz ligada", 1}};
+    sliders = {{"Brilho", 2}, {"Reflexo", 4}, {"Temperatura (K)", 9000}, {"Altura", 20}, {"Lado", -30}};
+    toggles = {{"Luz ligada", 1}, {"Usar outra cor", 1}};
+    pick_color = true;
     page();
     ticks(.1f);
+    check(same(at<float>(b, o_intensity), 2) && same(at<float>(b, o_specular), 4) && same(at<float>(b, o_angle), 23) &&
+              color_of(b) != "235,250,255",
+          "todos os ajustes mudaram antes de descarregar");
     p.unload();
-    check(same(at<float>(b, o_intensity), .5f) && same(at<float>(b, o_temperature), 5800) && color_of(b) == "235,250,255" &&
-              at<uint8_t>(b, o_bits) == (bit_visible | bit_control | bit_neighbour),
-          "a luz volta a ser a do jogo");
+    // A memória inteira: um ajuste novo que não for devolvido aparece aqui.
+    check(!std::memcmp(b, original.data(), light_size), "a luz volta a ser a do jogo");
     check(config().find("9000") != std::string::npos, "a mudança que faltava gravar foi gravada");
 
     std::puts("Abrir de novo, com o script do UE4SS ligado e um motor sem SetSpecularScale");
@@ -472,7 +478,7 @@ int main(int argc, char** argv) {
     auto d = make_light("CharacterLight_Main", bit_visible);
     Plugin q(dll);
     ticks(.1f);
-    check(same(at<float>(d, o_temperature), 9000) && same(at<float>(d, o_intensity), .5f), "lembra os ajustes");
+    check(same(at<float>(d, o_temperature), 9000) && same(at<float>(d, o_intensity), 2), "lembra os ajustes");
     sliders = {{"Reflexo", 3}};
     before = rebuilds;
     page();
@@ -499,6 +505,27 @@ int main(int argc, char** argv) {
     check(same(at<float>(f, o_intensity), 10) && same(at<float>(f, o_temperature), 6500) && same(at<float>(f, o_angle), -86),
           "valores absurdos ficam no limite");
     s.unload();
+
+    std::puts("Configuração gravada pela versão 1.0.0");
+    // Não mude este texto: é o que está no computador de quem já usa o plugin.
+    std::ofstream(config_path) << R"({"color": [0.5, 0.625, 1.0], "enabled": true, "intensity": 1.25, "pitch": -10.0,
+        "specular": 2.0, "temperature": 7500.0, "tint": true, "yaw": 25.0})";
+    start_engine(true);
+    auto g = make_light("CharacterLight_Main");
+    Plugin u(dll);
+    ticks(.1f);
+    check(same(at<float>(g, o_intensity), 1.25f) && same(at<float>(g, o_specular), 2) && same(at<float>(g, o_temperature), 7500) &&
+              same(at<float>(g, o_angle), -7) && same(at<float>(g, o_angle + 4), 32) && color_of(g) == "128,159,255",
+          "os ajustes de quem já usava a 1.0.0 continuam valendo");
+    hotkey.fn(nullptr);
+    u.unload();
+    std::ofstream(config_path) << R"({"enabled": false, "intensity": 1.25})";
+    start_engine(true);
+    auto h = make_light("CharacterLight_Main");
+    Plugin v(dll);
+    ticks(.1f);
+    check(same(at<float>(h, o_intensity), 0), "quem deixou a luz desligada continua com ela desligada");
+    v.unload();
 
     fs::remove_all(root);
     std::printf("\n%d de %d conferências passaram\n", checks - failures, checks);
