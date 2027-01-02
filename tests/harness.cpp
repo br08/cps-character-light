@@ -230,7 +230,7 @@ cps_draw_fn draw_fn;
 cps_hotkey hotkey{};
 int tabs = 0, searches = 0, errors = 0;
 std::string notice, hotkey_label, page_text, config_folder, game_folder;
-std::string shown; // tudo o que a pessoa lê: menu, avisos, tecla e log
+std::string shown; // o que o teste faz aparecer no menu, nos avisos, na tecla e no log
 fs::path config_path;
 std::map<std::string, float> sliders;
 std::map<std::string, int> toggles;
@@ -534,7 +534,7 @@ int main(int argc, char** argv) {
 
     check(hotkey_label == "Turn the light on or off", "o nome da tecla é em inglês");
     check(std::ranges::none_of(shown, [](char ch) { return static_cast<unsigned char>(ch) > 127; }),
-          "nenhum acento no menu, nos avisos e no log: o que a pessoa lê é em inglês");
+          "nenhum acento no que apareceu no menu, nos avisos, na tecla e no log, que são em inglês");
 
     fs::remove_all(root);
     std::printf("\n%d de %d conferências passaram\n", checks - failures, checks);
