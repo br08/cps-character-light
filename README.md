@@ -1,19 +1,20 @@
-# Character Light Control para o CPS
+# Character Light Control for CPS
 
-Plugin do CPS (Custom Plugin System) para Stellar Blade que liga, desliga e ajusta a luz que ilumina a EVE.
-Faz o que o script CharacterLightControl do UE4SS fazia, pelo menu do CPS. A única tecla é o F9 (ligar ou
-desligar), que pode ser trocada em Settings > Modify Hotkeys.
+A CPS (Custom Plugin System) plugin for Stellar Blade that turns the light on EVE on or off and lets you adjust it.
+It does what the UE4SS script CharacterLightControl did, from the CPS menu. The only hotkey is F9 (on/off), which you
+can change in Settings > Modify Hotkeys.
 
-- **Compilar e testar:** `./build.sh`, no WSL. O resultado é `build/character_light.cps`. Para empacotar, precisa do SDK
-  do CPS (página do CPS no Nexus); o caminho do zip pode vir em `CPS_SDK_ZIP`. Sem o SDK, `./build.sh --testar` compila
-  e testa.
-- **Instalar:** copiar o `.cps` para `SB/Binaries/Win64/CPS/Plugins`, com o jogo fechado.
-- **Desligar o script do UE4SS:** os dois mexem na mesma luz. O plugin avisa se o script estiver ligado.
-- **Configuração:** `CPS/Configs/CharacterLightControl/settings.json`.
+- **Build and test:** run `./build.sh` in WSL. The output is `build/character_light.cps`. Packaging requires the CPS SDK
+  (from the CPS page on Nexus); you can set the path to its zip in `CPS_SDK_ZIP`. Without the SDK, `./build.sh --testar`
+  builds and tests.
+- **Install:** with the game closed, copy the `.cps` file to `SB/Binaries/Win64/CPS/Plugins`.
+- **Turn off the UE4SS script:** both change the same light. The plugin warns you if the script is enabled.
+- **Settings:** `CPS/Configs/CharacterLightControl/settings.json`.
 
-O teste (`tests/harness.cpp`) carrega a DLL fora do jogo, com um motor e um CPS de mentira.
+The test (`tests/harness.cpp`) loads the DLL outside the game, with a mock engine and a mock CPS.
 
-Duas diferenças em relação ao script: a cor aplicada é exatamente a escolhida (o script a clareava), e descarregar
-o plugin devolve a luz original do jogo.
+There are two differences from the script: the color applied is exactly the one you pick (the script lightened it), and
+unloading the plugin restores the game's original light.
 
-O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md). Quem for mudar o código começa pelo [AGENTS.md](AGENTS.md).
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version. To work on the code, start with
+[AGENTS.md](AGENTS.md) (in Portuguese).

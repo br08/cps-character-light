@@ -31,8 +31,8 @@ No fim, diga que está instalado e o que mudou para conferir no jogo, pelos comm
 
 O horário do log está em UTC. Numa sessão que deu certo aparecem, nesta ordem:
 
-1. `Carregado`, do plugin, e `Loaded`, do CPS.
-2. `Luz encontrada: …`, com os valores originais da luz, quando uma fase carrega. No menu inicial do jogo ela pode não aparecer.
+1. `Ready`, do plugin, e `Loaded`, do CPS.
+2. `Light found: …`, com os valores originais da luz, quando uma fase carrega. No menu inicial do jogo ela pode não aparecer.
 3. `Unloaded`, ao fechar o jogo ou desligar o plugin.
 
 Diga o que faltou e explique cada `[warn]` e `[error]` pelo código em `src/character_light.cpp`. Se o plugin foi recusado, o CPS escreve o motivo; a seção "Loading" de `.tools/CPS-SDK/SDK.md` lista os casos.

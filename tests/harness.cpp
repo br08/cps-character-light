@@ -229,7 +229,8 @@ cps_event_fn event_fn;
 cps_draw_fn draw_fn;
 cps_hotkey hotkey{};
 int tabs = 0, searches = 0, errors = 0;
-std::string notice, page_text, config_folder, game_folder;
+std::string notice, hotkey_label, page_text, config_folder, game_folder;
+std::string shown; // o que o teste faz aparecer no menu, nos avisos, na tecla e no log
 fs::path config_path;
 std::map<std::string, float> sliders;
 std::map<std::string, int> toggles;
@@ -245,12 +246,13 @@ cps_api make_api() {
     a.subscribe = [](cps_client, uint32_t, cps_event_fn f, void*) { event_fn = f; return 1; };
     a.on_game_tick = [](cps_client, cps_tick_fn f, void*) { tick_fn = f; return 1; };
     a.add_tab = [](cps_client, const cps_tab* t) { draw_fn = t->draw; tabs += !std::strcmp(t->title, "Character Light Control"); return 1; };
-    a.add_hotkey = [](cps_client, const cps_hotkey* h, cps_conflict*) { hotkey = *h; return 1; };
+    a.add_hotkey = [](cps_client, const cps_hotkey* h, cps_conflict*) { hotkey = *h; shown += hotkey_label = h->label; return 1; };
     a.log = [](cps_client, int level_, const char* text) {
         errors += level_ == CPS_LOG_ERROR;
+        shown += text;
         std::printf("       [log %d] %s\n", level_, text);
     };
-    a.notify = [](cps_client, const cps_notification* n) { notice = n->text; return 1; };
+    a.notify = [](cps_client, const cps_notification* n) { shown += notice = n->text; return 1; };
     a.engine = []() -> const cps_engine* { return engine_ready ? &engine : nullptr; };
     a.config_path = [](cps_client, const char* file, char* out, uint32_t n) { return int(std::snprintf(out, n, "%s/%s", config_folder.c_str(), file) < int(n)); };
     a.folder = [](cps_client, uint32_t, char* out, uint32_t n) { return int(std::snprintf(out, n, "%s", game_folder.c_str()) < int(n)); };
@@ -269,10 +271,11 @@ cps_api make_api() {
 cps_ui make_ui() {
     cps_ui u{};
     u.size = sizeof(u);
-    u.heading = u.text = u.text_dim = [](const char* t) { page_text += std::string(t) + "\n"; };
+    u.heading = u.text = u.text_dim = [](const char* t) { page_text += std::string(t) + "\n"; shown += t; };
     u.rule = [] {};
-    u.button = [](const char* label) { return int(pressed == label); };
+    u.button = [](const char* label) { shown += label; return int(pressed == label); };
     u.toggle = [](const char* label, int* v) {
+        shown += label;
         auto it = toggles.find(label);
         if (it == toggles.end())
             return 0;
@@ -280,6 +283,7 @@ cps_ui make_ui() {
         return 1;
     };
     u.slider = [](const char* label, float* v, float min, float max, const char*) {
+        shown += label;
         page_text += std::string(label) + "=" + std::to_string(*v) + "\n";
         auto it = sliders.find(label);
         if (it == sliders.end())
@@ -288,7 +292,8 @@ cps_ui make_ui() {
         *v = it->second;
         return 1;
     };
-    u.color = [](const char*, float* c) {
+    u.color = [](const char* label, float* c) {
+        shown += label;
         if (pick_color)
             std::memcpy(c, picked, sizeof(picked));
         return int(pick_color);
@@ -379,7 +384,7 @@ int main(int argc, char** argv) {
     ticks(10);
     check(searches >= 3 && searches <= 5, "procura a cada 3 segundos, não a cada quadro");
     page();
-    check(page_text.find("ainda não tem") != std::string::npos, "a página diz que não há luz");
+    check(page_text.find("doesn't have EVE's light yet") != std::string::npos, "a página diz que não há luz");
     check(page_text.find("UE4SS") == std::string::npos, "sem aviso do script, que não está instalado");
     auto a = make_light("CharacterLight_Main");
     event(CPS_EVENT_PLAYER_SPAWNED);
@@ -398,14 +403,14 @@ int main(int argc, char** argv) {
     std::puts("F9");
     hotkey.fn(nullptr);
     ticks(.1f);
-    check(same(at<float>(a, o_intensity), 0) && notice == "Luz desligada", "desliga e avisa");
+    check(same(at<float>(a, o_intensity), 0) && notice == "Light off", "desliga e avisa");
     hotkey.fn(nullptr);
     ticks(.1f);
-    check(same(at<float>(a, o_intensity), .5f) && notice == "Luz ligada", "liga de novo no mesmo brilho");
+    check(same(at<float>(a, o_intensity), .5f) && notice == "Light on", "liga de novo no mesmo brilho");
 
     std::puts("Página");
-    sliders = {{"Brilho", 1.25f}, {"Reflexo", 2}, {"Temperatura (K)", 7500}, {"Altura", -10}, {"Lado", 25}};
-    toggles = {{"Usar outra cor", 1}};
+    sliders = {{"Brightness", 1.25f}, {"Specular", 2}, {"Temperature (K)", 7500}, {"Vertical", -10}, {"Horizontal", 25}};
+    toggles = {{"Use custom color", 1}};
     pick_color = true;
     picked[0] = .5f, picked[1] = .625f, picked[2] = 1;
     page();
@@ -422,7 +427,7 @@ int main(int argc, char** argv) {
     page();
     ticks(1);
     check(rebuilds == before, "abrir a página sem mexer não muda nada");
-    toggles = {{"Usar outra cor", 0}};
+    toggles = {{"Use custom color", 0}};
     page();
     ticks(.1f);
     check(color_of(a) == "235,250,255", "sem a cor, volta a do jogo: " + color_of(a));
@@ -431,7 +436,7 @@ int main(int argc, char** argv) {
     destroy(a);
     ticks(1.5f);
     page();
-    check(page_text.find("ainda não tem") != std::string::npos, "percebe que a luz sumiu");
+    check(page_text.find("doesn't have EVE's light yet") != std::string::npos, "percebe que a luz sumiu");
     auto b = make_light("CharacterLight_Main");
     const Block original(static_cast<uint8_t*>(b), static_cast<uint8_t*>(b) + light_size);
     ticks(3.5f);
@@ -442,13 +447,13 @@ int main(int argc, char** argv) {
     check(same(at<float>(c, o_intensity), 1.25f), "abrir o menu acha uma segunda luz");
 
     std::puts("Brilho 0 e padrão");
-    sliders = {{"Brilho", 0}};
+    sliders = {{"Brightness", 0}};
     page();
     hotkey.fn(nullptr);
     hotkey.fn(nullptr);
-    check(notice == "Luz ligada, mas o brilho está em 0", "o F9 avisa que o brilho está em 0");
+    check(notice == "Light on, but brightness is 0", "o F9 avisa que o brilho está em 0");
     hotkey.fn(nullptr);
-    pressed = "Voltar ao padrão";
+    pressed = "Reset to defaults";
     page();
     ticks(1.2f);
     check(same(at<float>(b, o_temperature), 6500) && same(at<float>(b, o_angle), 3) && same(at<float>(b, o_specular), 1),
@@ -458,8 +463,8 @@ int main(int argc, char** argv) {
           "mas continua desligada, como estava");
 
     std::puts("Descarregar");
-    sliders = {{"Brilho", 2}, {"Reflexo", 4}, {"Temperatura (K)", 9000}, {"Altura", 20}, {"Lado", -30}};
-    toggles = {{"Luz ligada", 1}, {"Usar outra cor", 1}};
+    sliders = {{"Brightness", 2}, {"Specular", 4}, {"Temperature (K)", 9000}, {"Vertical", 20}, {"Horizontal", -30}};
+    toggles = {{"Light on", 1}, {"Use custom color", 1}};
     pick_color = true;
     page();
     ticks(.1f);
@@ -479,10 +484,10 @@ int main(int argc, char** argv) {
     Plugin q(dll);
     ticks(.1f);
     check(same(at<float>(d, o_temperature), 9000) && same(at<float>(d, o_intensity), 2), "lembra os ajustes");
-    sliders = {{"Reflexo", 3}};
+    sliders = {{"Specular", 3}};
     before = rebuilds;
     page();
-    check(page_text.find("Desligue o script") != std::string::npos, "avisa do script ligado");
+    check(page_text.find("Turn off the script") != std::string::npos, "avisa do script ligado");
     ticks(.1f);
     check(same(at<float>(d, o_specular), 3) && rebuilds == before + 2, "sem a função, escreve na propriedade e refaz a luz");
     q.unload();
@@ -526,6 +531,10 @@ int main(int argc, char** argv) {
     ticks(.1f);
     check(same(at<float>(h, o_intensity), 0), "quem deixou a luz desligada continua com ela desligada");
     v.unload();
+
+    check(hotkey_label == "Turn the light on or off", "o nome da tecla é em inglês");
+    check(std::ranges::none_of(shown, [](char ch) { return static_cast<unsigned char>(ch) > 127; }),
+          "nenhum acento no que apareceu no menu, nos avisos, na tecla e no log, que são em inglês");
 
     fs::remove_all(root);
     std::printf("\n%d de %d conferências passaram\n", checks - failures, checks);
