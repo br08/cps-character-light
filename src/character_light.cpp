@@ -251,7 +251,7 @@ bool find_lights() {
             continue;
         auto intensity = read<float>(o, "Intensity");
         if (!intensity) {
-            cps::log::warnf("Sem brilho para ajustar em {}", name);
+            cps::log::warnf("No brightness to adjust in {}", name);
             continue;
         }
         Light light;
@@ -265,9 +265,9 @@ bool find_lights() {
         light.use_temperature = ue::get_bool(o, "bUseTemperature");
         light.game_control = ue::get_bool(o, "bSBControl");
         light.visible = ue::get_bool(o, "bVisible", true);
-        cps::log::infof("Luz encontrada: {} (brilho {}, temperatura {}, reflexo {}, ajustes: ângulo {}, cor {})", name,
+        cps::log::infof("Light found: {} (brightness {}, temperature {}, specular {}, adjustable: angle {}, color {})", name,
                         light.intensity, light.temperature.value_or(-1), light.specular.value_or(-1),
-                        light.angle ? "sim" : "não", light.color ? "sim" : "não");
+                        light.angle ? "yes" : "no", light.color ? "yes" : "no");
         lights.push_back(std::move(light));
         added = true;
     }
@@ -317,7 +317,7 @@ void changed() {
 }
 
 void on_tick(void*, float dt) {
-    guarded("Ajuste da luz", [&] { tick(dt); });
+    guarded("Light adjustment", [&] { tick(dt); });
 }
 
 void on_event(void*, const cps_event* e) {
@@ -328,7 +328,7 @@ void on_event(void*, const cps_event* e) {
 }
 
 void on_toggle(void*) {
-    guarded("Tecla da luz", [] {
+    guarded("Light hotkey", [] {
         Settings now;
         {
             std::lock_guard lock(mutex);
@@ -338,9 +338,9 @@ void on_toggle(void*) {
         }
         bool dark = now.enabled && now.intensity <= 0;
         cps_notification note{sizeof(note), nullptr,
-                              !now.enabled ? "Luz desligada"
-                              : dark       ? "Luz ligada, mas o brilho está em 0"
-                                           : "Luz ligada",
+                              !now.enabled ? "Light off"
+                              : dark       ? "Light on, but brightness is 0"
+                                           : "Light on",
                               dark ? CPS_NOTIFY_WARNING : CPS_NOTIFY_INFO, 0};
         api->notify(self, &note);
     });
@@ -354,33 +354,33 @@ void draw(void*, const cps_ui* ui, const cps_rect*) {
     }
     auto s = before;
     ui->heading("Character Light Control");
-    ui->text_dim(light_count > 0 ? "A luz desta fase está sob controle. As mudanças aparecem na hora."
-                                 : "Esta fase ainda não tem a luz da EVE. Os ajustes valem quando ela aparecer.");
+    ui->text_dim(light_count > 0 ? "The plugin is controlling the light in this level. Changes show up instantly."
+                                 : "This level doesn't have EVE's light yet. Your settings will apply when it appears.");
     if (script_active)
-        ui->text("O script CharacterLightControl do UE4SS também está ligado, e os dois mexem na mesma luz. "
-                 "Desligue o script.");
+        ui->text("The UE4SS script CharacterLightControl is also enabled, and both change the same light. "
+                 "Turn off the script.");
     int enabled = s.enabled, tint = s.tint;
-    if (ui->toggle("Luz ligada", &enabled))
+    if (ui->toggle("Light on", &enabled))
         s.enabled = enabled != 0;
-    ui->slider("Brilho", &s.intensity, 0, max_intensity, "%.2f");
-    ui->slider("Reflexo", &s.specular, 0, max_specular, "%.2f");
+    ui->slider("Brightness", &s.intensity, 0, max_intensity, "%.2f");
+    ui->slider("Specular", &s.specular, 0, max_specular, "%.2f");
     ui->rule();
-    ui->heading("Cor");
-    ui->slider("Temperatura (K)", &s.temperature, min_temperature, max_temperature, "%.0f");
-    if (ui->toggle("Usar outra cor", &tint))
+    ui->heading("Color");
+    ui->slider("Temperature (K)", &s.temperature, min_temperature, max_temperature, "%.0f");
+    if (ui->toggle("Use custom color", &tint))
         s.tint = tint != 0;
     if (s.tint) {
         float rgba[4] = {s.color[0], s.color[1], s.color[2], 1};
-        if (ui->color("Cor da luz", rgba))
+        if (ui->color("Light color", rgba))
             for (size_t i = 0; i < 3; ++i)
                 s.color[i] = std::clamp(rgba[i], 0.f, 1.f);
     }
     ui->rule();
-    ui->heading("Ângulo");
-    ui->slider("Altura", &s.pitch, -max_pitch, max_pitch, "%.0f°");
-    ui->slider("Lado", &s.yaw, -max_yaw, max_yaw, "%.0f°");
+    ui->heading("Angle");
+    ui->slider("Vertical", &s.pitch, -max_pitch, max_pitch, "%.0f°");
+    ui->slider("Horizontal", &s.yaw, -max_yaw, max_yaw, "%.0f°");
     ui->rule();
-    if (ui->button("Voltar ao padrão")) {
+    if (ui->button("Reset to defaults")) {
         s = Settings{};
         s.enabled = before.enabled;
     }
@@ -404,15 +404,15 @@ bool start(const cps_plugin* plugin) {
     }
     char path[1024];
     if (!api->config_path(self, "settings.json", path, sizeof(path))) {
-        cps::log::error("O CPS não informou a pasta de configuração");
+        cps::log::error("CPS did not provide the settings folder");
         return false;
     }
     config_file = path;
-    guarded("Leitura da configuração", [] { settings = load_settings(); });
+    guarded("Reading settings", [] { settings = load_settings(); });
     if (api->folder(self, CPS_FOLDER_GAME, path, sizeof(path)))
         script_active = cps::fs::exists(cps::utf8_path(path) / "ue4ss/Mods/CharacterLightControl/enabled.txt");
     if (script_active)
-        cps::log::warn("O script CharacterLightControl do UE4SS também está ligado; os dois mexem na mesma luz");
+        cps::log::warn("The UE4SS script CharacterLightControl is also enabled; both change the same light");
 
     api->subscribe(self, CPS_EVENT_BIT(CPS_EVENT_PLAYER_SPAWNED) | CPS_EVENT_BIT(CPS_EVENT_MENU_OPENED), on_event,
                    nullptr);
@@ -422,13 +422,13 @@ bool start(const cps_plugin* plugin) {
                               draw,            nullptr, nullptr};
     api->add_tab(self, &page);
     constexpr uint32_t f9 = 0x78;
-    cps_hotkey toggle{sizeof(cps_hotkey), "toggle", "Ligar ou desligar a luz", f9, 0, 0, 0, on_toggle, nullptr,
+    cps_hotkey toggle{sizeof(cps_hotkey), "toggle", "Turn the light on or off", f9, 0, 0, 0, on_toggle, nullptr,
                       nullptr};
     cps_conflict clash{};
     clash.size = sizeof(clash);
     if (api->add_hotkey(self, &toggle, &clash) && clash.found)
-        cps::log::warnf("{} também é usada por {} ({})", clash.binding, clash.label, clash.owner_name);
-    cps::log::info("Carregado");
+        cps::log::warnf("{} is also used by {} ({})", clash.binding, clash.label, clash.owner_name);
+    cps::log::info("Ready");
     return true;
 }
 } // namespace
@@ -436,13 +436,13 @@ bool start(const cps_plugin* plugin) {
 extern "C" __declspec(dllexport) int cps_plugin_load(const cps_api* host, const cps_plugin* plugin) {
     api = host;
     bool ok = false;
-    guarded("Início", [&] { ok = start(plugin); });
+    guarded("Startup", [&] { ok = start(plugin); });
     return ok;
 }
 
 // Ao descarregar pelo menu, a luz volta a ser a do jogo.
 extern "C" __declspec(dllexport) void cps_plugin_unload() {
-    guarded("Fim", [] {
+    guarded("Shutdown", [] {
         for (auto& light : lights)
             restore(light);
         lights.clear();

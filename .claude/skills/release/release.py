@@ -22,13 +22,13 @@ PACOTE = "build/character_light.cps"
 NOTAS, RESUMO = "build/release/notas.md", "build/release/resumo.json"
 DENTRO = {"plugin.toml", "character_light.dll", "LICENSE", "THIRD_PARTY_NOTICES.md"}
 INSTALAR = """
-## Instalação
+## Installation
 
-1. Tenha o CPS (Custom Plugin System) {cps} ou mais novo instalado.
-2. Com o jogo fechado, copie `character_light.cps` para `SB/Binaries/Win64/CPS/Plugins`, na pasta do jogo.
-3. Se você usa o script CharacterLightControl do UE4SS, desligue-o: os dois mexem na mesma luz.
+1. Install CPS (Custom Plugin System) {cps} or newer.
+2. With the game closed, copy `character_light.cps` to `SB/Binaries/Win64/CPS/Plugins` in the game folder.
+3. If you use the UE4SS script CharacterLightControl, turn it off: both change the same light.
 
-As configurações ficam em `CPS/Configs/CharacterLightControl/settings.json`, e uma versão nova as mantém.
+Your settings are stored in `CPS/Configs/CharacterLightControl/settings.json` and are kept when you update.
 """
 
 
