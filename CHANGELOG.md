@@ -2,9 +2,8 @@
 
 ## 1.1.0 — 2027-01-02
 
-The plugin is now in English, and it no longer takes over the CPS menu. Your settings carry over from 1.0.0.
+The plugin no longer takes over the CPS menu. Your settings carry over from 1.0.0.
 
-- The menu page, notifications, hotkey name and log are now in English. They were in Portuguese.
 - Pressing Esc in the CPS menu no longer takes you back to Character Light Control every time.
 - The plugin no longer has an icon in the menu's sidebar. Its settings are now only in *Plugins > Character Light Control*.
 
