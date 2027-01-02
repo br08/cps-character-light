@@ -1,6 +1,6 @@
 id = "character_light"
 name = "Character Light Control"
-version = "1.0.0"
+version = "1.1.0"
 author = "Brayan"
 description = "Turns the light on EVE on or off and lets you adjust it. Based on the UE4SS script CharacterLightControl."
 dll = "character_light.dll"
