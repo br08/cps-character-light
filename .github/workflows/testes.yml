@@ -1,0 +1,85 @@
+# Roda em cada PR, a cada envio, e termina num resultado só, o "Testes OK", que a regra da branch principal exige.
+name: Testes
+# Sem filtro de arquivos aqui: com ele, um PR só de documentação nunca teria o "Testes OK" e ficaria preso.
+# Também sem "concurrency": um envio novo não interrompe a rodada do anterior.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mudanca:
+    name: O que mudou
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      codigo: ${{ steps.ver.outputs.codigo }}
+    steps:
+      # O commit é o do merge do PR com a branch principal. O primeiro pai dele é ela
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      # Documentação é o docs/ e estes quatro .md da raiz, como na rubrica. O THIRD_PARTY_NOTICES.md vai no .cps
+      - name: Ver se mudou algo além de documentação
+        id: ver
+        run: |
+          arquivos=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)
+          echo "$arquivos"
+          if grep -qvE '^docs/|^(README|CHANGELOG|AGENTS|CLAUDE)\.md$' <<< "$arquivos"; then codigo=true; else codigo=false; fi
+          echo "codigo=$codigo" | tee -a "$GITHUB_OUTPUT"
+
+  testes:
+    name: Testes do projeto
+    needs: mudanca
+    if: needs.mudanca.outputs.codigo == 'true'
+    runs-on: windows-latest  # o teste é um .exe que carrega a DLL
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # Sem empacotar: o cps_pack.exe não é aberto, e por isso não está no git
+      - name: Compilar e testar o plugin
+        shell: bash
+        run: ./build.sh --testar
+
+  # Roda sempre, também num PR só de documentação: um link quebrado apareceria só no PR de código seguinte
+  harness:
+    name: Documentos e hooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Conferir os documentos
+        run: python3 scripts/conferir_docs.py
+      - name: Conferir que não há binário no git
+        run: |
+          binarios=$(git ls-files '*.exe' '*.dll' '*.lib' '*.zip' '*.cps' '*.pak')
+          [ -z "$binarios" ] || { echo "::error::Binário no git, que é público: $binarios"; exit 1; }
+      - name: Testar os hooks e os scripts do processo
+        run: |
+          testes=$(git ls-files 'scripts/conferir_docs_test.py' '.claude/*_test.py')
+          [ -n "$testes" ] || { echo "::error::Nenhum teste do processo foi achado."; exit 1; }
+          falhou=0
+          while read -r teste; do
+            echo "== $teste"
+            python3 "$teste" < /dev/null || { echo "::error::$teste falhou."; falhou=1; }
+          done <<< "$testes"
+          exit $falhou
+
+  # O único resultado que a regra da branch principal exige. Um job novo entra também no "needs" daqui
+  ok:
+    name: Testes OK
+    needs: [mudanca, testes, harness]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir o resultado dos outros jobs
+        env:
+          RESULTADO: ${{ needs.mudanca.result }}/${{ needs.mudanca.outputs.codigo }}/${{ needs.testes.result }}/${{ needs.harness.result }}
+        run: |
+          case "$RESULTADO" in
+            success/true/success/success) echo "Todos os testes passaram." ;;
+            success/false/skipped/success) echo "Só mudou documentação, e a conferência dela passou." ;;
+            *) echo "::error::Nem todos os testes passaram ($RESULTADO)."; exit 1 ;;
+          esac
