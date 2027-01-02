@@ -42,4 +42,4 @@ O que falta conferir, e o que cada coisa espera.
 
 Cada linha diz o que mudou, o que fazer no jogo e o que se deve ver. Quando o usuário contar o que viu, apague-a. A `/release` não publica enquanto houver um `- [ ]` aqui.
 
-Nada, por enquanto.
+- [ ] O menu, os avisos e o nome da tecla passaram para inglês. Abra Plugins > Character Light Control, aperte o F9 e veja *Settings > Modify Hotkeys*: tudo em inglês, e nenhum texto cortado.

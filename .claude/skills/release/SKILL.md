@@ -23,7 +23,7 @@ sed -n '/^### Ver no jogo/,$p' docs/PLANO.md
 1. Crie a branch `chore/release-X.Y.Z` a partir da `origin/main`.
 2. Escolha o número: o do meio sobe com algo novo, e o último, só com correções. O primeiro só sobe se os ajustes de quem já usa deixam de valer, e isso o usuário decide.
 3. Mude a `version` no `plugin.toml`. É o único lugar: o `1.0.0` do `tests/harness.cpp` é de mentira.
-4. Escreva no `CHANGELOG.md`, acima da versão anterior, a seção `## X.Y.Z — AAAA-MM-DD`, com a data de hoje e um item por mudança, para quem joga e não para quem programa. Cada commit da lista do passo 1 entra, ou você diz ao usuário por que ficou de fora.
+4. Escreva no `CHANGELOG.md`, acima da versão anterior, a seção `## X.Y.Z — AAAA-MM-DD`, em inglês, com a data de hoje e um item por mudança, para quem joga e não para quem programa. Cada commit da lista do passo 1 entra, ou você diz ao usuário por que ficou de fora.
 5. Siga o fluxo normal: `./build.sh`, `revisor`, push, PR e merge com o OK do usuário.
 
 ## 3. O ensaio

@@ -85,7 +85,7 @@ class Release(unittest.TestCase):
         notas = (self.raiz / release.NOTAS).read_text(encoding="utf-8")
         self.assertIn("a luz pisca", notas)
         self.assertNotIn("A primeira", notas)
-        self.assertIn("(Custom Plugin System) 1.2.0 ou mais novo", notas)
+        self.assertIn("(Custom Plugin System) 1.2.0 or newer", notas)
 
     def test_a_tag_ja_existe(self):
         self.escrever("plugin.toml", PLUGIN.format("1.0.0"))

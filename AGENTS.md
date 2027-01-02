@@ -12,6 +12,7 @@ do CPS ou pelo F9. Ele roda dentro do jogo de quem o instalou: um erro aqui pode
 - Ao trocar a versão do SDK, copie os arquivos para `third_party/cps-sdk/` sem mudá-los e confira, um a um, os deslocamentos de memória do `parameter()`, em `src/character_light.cpp`, e do `tests/harness.cpp` com os do `cpp/ue/ue.cpp` novo. O teste repete os números do código, e passa mesmo com os dois errados. Atualize também o `THIRD_PARTY_NOTICES.md` e o `min_cps_version`.
 - O que só dá para ver no jogo e ainda não foi visto entra em [Ver no jogo](docs/PLANO.md#ver-no-jogo), como `- [ ]`. Não impede o merge, mas a `/release` não publica enquanto houver um aberto.
 - Se o comportamento mudou, atualize na mesma tarefa o documento dele e, se diverge do plano, o [docs/DECISOES.md](docs/DECISOES.md).
+- Tudo o que chega a quem usa o plugin é em inglês: o menu, os avisos, o log, o `plugin.toml`, o `README.md`, o `CHANGELOG.md` e as notas de cada versão. O resto do repositório, com os comentários e os commits, é em português. O teste só acusa texto com acento.
 - Rascunhos e scripts de uso único ficam em `scratch/`, fora do git.
 - Para ler código, ache o trecho com uma busca e leia só ele. Arquivo inteiro, só se for mudar boa parte dele. Isso não vale para a saída dos testes nem para o `revisor`, que lê a mudança toda.
 
@@ -49,7 +50,7 @@ do CPS ou pelo F9. Ele roda dentro do jogo de quem o instalou: um erro aqui pode
 | [docs/FALHAS.md](docs/FALHAS.md) | Tentativas em aberto e o que nenhum teste acusa |
 | [docs/FALHAS_TRATADAS.md](docs/FALHAS_TRATADAS.md) | O que falhou e já foi resolvido, por parte |
 | [docs/DECISOES.md](docs/DECISOES.md) | O que foi decidido, e por quê |
-| [CHANGELOG.md](CHANGELOG.md) | O que mudou em cada versão, para quem usa, em inglês, como o [README.md](README.md). Quem escreve é a `/release` |
+| [CHANGELOG.md](CHANGELOG.md) | O que mudou em cada versão, para quem usa. Quem escreve é a `/release` |
 | [third_party/cps-sdk/](third_party/cps-sdk/LEIA-ME.md) | A parte aberta do SDK do CPS, sem mudanças |
 
 ## Peso do processo
