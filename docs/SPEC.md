@@ -60,6 +60,15 @@ Cada cenário cita, entre crases, o teste que o confere, pelo arquivo, pelo nome
 - Então o valor é escrito direto na luz, e ela é refeita para mostrá-lo
 - Teste: `tests/harness.cpp › sem a função, escreve na propriedade e refaz a luz`
 
+### O menu
+
+**Cenário: o plugin não ocupa a barra lateral do menu**
+
+- Dado um CPS que aceita páginas na barra lateral e em Plugins
+- Quando o plugin carrega
+- Então a única página dele fica em Plugins, e a barra lateral continua sem nada dele
+- Teste: `tests/harness.cpp › a única página fica em Plugins`
+
 ### A configuração
 
 **Cenário: atualizar o plugin mantém os ajustes**
