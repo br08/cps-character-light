@@ -14,7 +14,7 @@ PACKAGE = ROOT / "build/character_light.cps"
 
 def changed():
     packed = ("build.sh", "plugin.toml", "LICENSE", "THIRD_PARTY_NOTICES.md")
-    sources = [*(ROOT / name for name in packed), *ROOT.glob("src/*"), *ROOT.glob("tests/*")]
+    sources = [*(ROOT / name for name in packed), *(f for folder in ("src", "tests", "third_party") for f in ROOT.glob(f"{folder}/**/*"))]
     return not PACKAGE.exists() or any(s.stat().st_mtime > PACKAGE.stat().st_mtime for s in sources)
 
 

@@ -1,2 +1,4 @@
 .tools/
 build/
+scratch/
+__pycache__/

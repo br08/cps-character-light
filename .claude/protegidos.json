@@ -1,0 +1,6 @@
+{
+  "caminhos": [
+    { "caminho": "/mnt/d/Games/Stellar Blade", "motivo": "É o jogo instalado, com os plugins e as configurações. Para instalar o plugin, o caminho é o /instalar." },
+    { "caminho": "/mnt/d/Modding/Stellar Blade", "motivo": "São os mods e o zip do SDK baixados do Nexus." }
+  ]
+}
