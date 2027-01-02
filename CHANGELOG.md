@@ -1,9 +1,9 @@
-# O que mudou em cada versão
+# Changelog
 
 ## 1.0.0 — 2026-12-26
 
-Primeira versão do Character Light Control para o CPS: liga, desliga e ajusta a luz que ilumina a EVE no Stellar Blade, pelo menu do CPS. Faz o que o script CharacterLightControl do UE4SS fazia.
+First version of Character Light Control for CPS: turns the light on EVE in Stellar Blade on or off and lets you adjust it, from the CPS menu. It does what the UE4SS script CharacterLightControl did.
 
-- **F9** liga ou desliga a luz. A tecla pode ser trocada em *Settings > Modify Hotkeys*.
-- O menu ajusta brilho, reflexo, temperatura, cor e ângulo, e as mudanças aparecem na hora.
-- Descarregar o plugin devolve a luz original do jogo.
+- **F9** turns the light on or off. You can change the key in *Settings > Modify Hotkeys*.
+- The menu adjusts brightness, specular, temperature, color and angle, and changes show up instantly.
+- Unloading the plugin restores the game's original light.

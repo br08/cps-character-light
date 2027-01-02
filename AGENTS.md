@@ -49,7 +49,7 @@ do CPS ou pelo F9. Ele roda dentro do jogo de quem o instalou: um erro aqui pode
 | [docs/FALHAS.md](docs/FALHAS.md) | Tentativas em aberto e o que nenhum teste acusa |
 | [docs/FALHAS_TRATADAS.md](docs/FALHAS_TRATADAS.md) | O que falhou e já foi resolvido, por parte |
 | [docs/DECISOES.md](docs/DECISOES.md) | O que foi decidido, e por quê |
-| [CHANGELOG.md](CHANGELOG.md) | O que mudou em cada versão, para quem usa. Quem escreve é a `/release` |
+| [CHANGELOG.md](CHANGELOG.md) | O que mudou em cada versão, para quem usa, em inglês, como o [README.md](README.md). Quem escreve é a `/release` |
 | [third_party/cps-sdk/](third_party/cps-sdk/LEIA-ME.md) | A parte aberta do SDK do CPS, sem mudanças |
 
 ## Peso do processo
