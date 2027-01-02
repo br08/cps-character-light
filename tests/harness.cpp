@@ -228,7 +228,7 @@ cps_tick_fn tick_fn;
 cps_event_fn event_fn;
 cps_draw_fn draw_fn;
 cps_hotkey hotkey{};
-int tabs = 0, searches = 0, errors = 0;
+int tabs = 0, tabs_in_plugins = 0, searches = 0, errors = 0;
 std::string notice, page_text, config_folder, game_folder;
 fs::path config_path;
 std::map<std::string, float> sliders;
@@ -244,7 +244,12 @@ cps_api make_api() {
     a.build = "teste";
     a.subscribe = [](cps_client, uint32_t, cps_event_fn f, void*) { event_fn = f; return 1; };
     a.on_game_tick = [](cps_client, cps_tick_fn f, void*) { tick_fn = f; return 1; };
-    a.add_tab = [](cps_client, const cps_tab* t) { draw_fn = t->draw; tabs += !std::strcmp(t->title, "Character Light Control"); return 1; };
+    a.add_tab = [](cps_client, const cps_tab* t) {
+        draw_fn = t->draw;
+        ++tabs;
+        tabs_in_plugins += t->placement == CPS_TAB_PLUGIN && !std::strcmp(t->title, "Character Light Control");
+        return 1;
+    };
     a.add_hotkey = [](cps_client, const cps_hotkey* h, cps_conflict*) { hotkey = *h; return 1; };
     a.log = [](cps_client, int level_, const char* text) {
         errors += level_ == CPS_LOG_ERROR;
@@ -323,7 +328,7 @@ struct Plugin {
     int loaded = 0;
 
     explicit Plugin(const fs::path& path) : dll(LoadLibraryW(path.c_str())) {
-        tabs = 0;
+        tabs = tabs_in_plugins = 0;
         auto load = reinterpret_cast<cps_plugin_load_fn>(reinterpret_cast<void*>(GetProcAddress(dll, CPS_PLUGIN_LOAD)));
         cps_plugin info{sizeof(info), 7, "character_light", "1.0.0", "", config_folder.c_str(), 0, 1};
         loaded = load ? load(&api, &info) : -1;
@@ -374,7 +379,8 @@ int main(int argc, char** argv) {
 
     std::puts("Fase sem a luz, depois com ela");
     Plugin p(dll);
-    check(p.loaded == 1 && tabs == 2 && hotkey.key == 0x78 && !hotkey.modifiers, "carregou, com o F9 e 2 páginas chamadas Character Light Control");
+    check(p.loaded == 1 && hotkey.key == 0x78 && !hotkey.modifiers, "carregou, com o F9");
+    check(tabs == 1 && tabs_in_plugins == 1, "a única página fica em Plugins e se chama Character Light Control");
     auto sun = make_light("Sun_Main");
     ticks(10);
     check(searches >= 3 && searches <= 5, "procura a cada 3 segundos, não a cada quadro");

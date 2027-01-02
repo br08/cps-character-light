@@ -417,11 +417,9 @@ bool start(const cps_plugin* plugin) {
     api->subscribe(self, CPS_EVENT_BIT(CPS_EVENT_PLAYER_SPAWNED) | CPS_EVENT_BIT(CPS_EVENT_MENU_OPENED), on_event,
                    nullptr);
     api->on_game_tick(self, on_tick, nullptr);
-    static const cps_tab sidebar{sizeof(cps_tab), "light", "Character Light Control", "\xef\x83\xab", CPS_TAB_SIDEBAR,
-                                 draw,            nullptr, nullptr};
+    // Sem CPS_TAB_SIDEBAR: com um ícone na barra lateral, o Esc do menu voltava sempre para esta página.
     static const cps_tab page{sizeof(cps_tab), "page",  "Character Light Control", nullptr, CPS_TAB_PLUGIN,
                               draw,            nullptr, nullptr};
-    api->add_tab(self, &sidebar);
     api->add_tab(self, &page);
     constexpr uint32_t f9 = 0x78;
     cps_hotkey toggle{sizeof(cps_hotkey), "toggle", "Ligar ou desligar a luz", f9, 0, 0, 0, on_toggle, nullptr,

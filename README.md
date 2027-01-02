@@ -1,8 +1,8 @@
 # Character Light Control para o CPS
 
 Plugin do CPS (Custom Plugin System) para Stellar Blade que liga, desliga e ajusta a luz que ilumina a EVE.
-Faz o que o script CharacterLightControl do UE4SS fazia, pelo menu do CPS. A única tecla é o F9 (ligar ou
-desligar), que pode ser trocada em Settings > Modify Hotkeys.
+Faz o que o script CharacterLightControl do UE4SS fazia, pelo menu do CPS, em Plugins > Character Light Control.
+A única tecla é o F9 (ligar ou desligar), que pode ser trocada em Settings > Modify Hotkeys.
 
 - **Compilar e testar:** `./build.sh`, no WSL. O resultado é `build/character_light.cps`. Para empacotar, precisa do SDK
   do CPS (página do CPS no Nexus); o caminho do zip pode vir em `CPS_SDK_ZIP`. Sem o SDK, `./build.sh --testar` compila
