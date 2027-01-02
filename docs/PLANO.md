@@ -42,4 +42,4 @@ O que falta conferir, e o que cada coisa espera.
 
 Cada linha diz o que mudou, o que fazer no jogo e o que se deve ver. Quando o usuário contar o que viu, apague-a. A `/release` não publica enquanto houver um `- [ ]` aqui.
 
-- [ ] O plugin saiu da barra lateral do menu. Abra o menu com o F10, vá a outra página e aperte Esc: o menu não deve ir para o Character Light Control. Os ajustes devem abrir em Plugins > Character Light Control.
+- [ ] O plugin saiu da barra lateral do menu. Abra o menu com o F10, vá a outra página e aperte Esc: o menu não deve ir para o Character Light Control. Os ajustes devem abrir em Plugins > Character Light Control. Veja também se o primeiro F10 depois de atualizar abre o menu normalmente: o CPS pode ter guardado, como última página, a que deixou de existir.
